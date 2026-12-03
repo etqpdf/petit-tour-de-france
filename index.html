@@ -995,7 +995,7 @@ function musicFrame(){if(!MU.on||!AU.ctx||AU.muted)return;const S=SONGS[MU.song]
     MU.idx++;if(MU.idx>=S.ev.length){MU.idx=0;MU.beat=(loopN+1)*S.loop}else MU.beat=loopN*S.loop+S.ev[MU.idx].b}}
 /* ---------- leaderboard (top 7). Storage is behind LB so the backend can be swapped ---------- */
 // LB_CFG is filled in on the stand-alone site; empty means scores stay on this device
-const LB_CFG={url:'',key:''};
+const LB_CFG={url:'https://mnlklbliugrkupnawtbg.supabase.co',key:'sb_publishable_g3rHjexi8gTFM59OxGKy_Q_EGsR27An'};
 const LB=LB_CFG.url?(()=>{const H=()=>{const h={apikey:LB_CFG.key};if(!LB_CFG.key.startsWith('sb_'))h.Authorization='Bearer '+LB_CFG.key;return h};
   const req=(path,opt={})=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
     return fetch(LB_CFG.url.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({signal:ac.signal},opt,{headers:Object.assign(H(),opt.headers||{})}))
