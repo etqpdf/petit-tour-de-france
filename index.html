@@ -923,7 +923,7 @@ function audioFrame(){const c=AU.ctx;if(!c||AU.muted)return;const t=c.currentTim
   if(play&&G.jy<=0){const k=Math.floor(G.crank/Math.PI);if(k!==AU.lastTick){AU.lastTick=k;sfx('tick')}}}
 function setMute(m){AU.muted=m;try{localStorage.setItem('ptdf-mute',m?'1':'0')}catch(e){}if(AU.master)AU.master.gain.setTargetAtTime(m?0:.55,AU.ctx.currentTime,.03);
   const b=document.getElementById('mute');if(b){b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',m?'Activer le son':'Couper le son');b.classList.toggle('off',m)}}
-/* ---------- background music: an original 60s French yé-yé pop loop (glockenspiel, walking bass, snaps) ---------- */
+/* ---------- background music: an original 8-bit chiptune loop (pulse lead, square bass, triangle arpeggios, noise drums) ---------- */
 /* ---------- background music: three original little tunes, all synthesized (no accordion) ---------- */
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function seqMel(list,inst,v,start=0){const ev=[];let b=start;for(const[m,d]of list){if(m)ev.push({b,i:inst,m,d,v});b+=d}return ev}
@@ -981,7 +981,7 @@ const INST={
   toy(f,t,d,v){const c=AU.ctx,g=c.createGain();env(g,t,v,.002,.55);g.connect(muBus());osc('triangle',f,t,t+.6,g);const g2=c.createGain();env(g2,t,v*.5,.001,.12);g2.connect(muBus());osc('square',f*2,t,t+.14,g2,8);const g3=c.createGain();env(g3,t,v*.25,.001,.3);g3.connect(muBus());osc('sine',f*3.98,t,t+.32,g3)},
   pizz(f,t,d,v){const c=AU.ctx,g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3000,t);lp.frequency.exponentialRampToValueAtTime(400,t+.18);lp.Q.value=2;env(g,t,v,.002,.22);lp.connect(g);g.connect(muBus());osc('sawtooth',f,t,t+.26,lp);osc('sawtooth',f,t,t+.26,lp,6)},
   shaker(f,t,d,v){nz(t,.05,'highpass',5000,v)}};
-const MU={bus:null,on:false,beat:0,t0:0,idx:0,song:'yeye',vol:.38};
+const MU={bus:null,on:false,beat:0,t0:0,idx:0,song:'chip',vol:.38};
 function muBus(){if(!MU.bus&&AU.ctx){MU.bus=AU.ctx.createGain();MU.bus.gain.value=MU.vol||.5;MU.bus.connect(AU.master)}return MU.bus}
 function musicStart(song){if(!AU.ctx)return;if(song)MU.song=song;muBus();MU.on=true;MU.paused=false;MU.beat=0;MU.idx=0;MU.t0=AU.ctx.currentTime+.06;MU.bus.gain.cancelScheduledValues(AU.ctx.currentTime);MU.bus.gain.setTargetAtTime((MU.vol||.5)*(SONGS[MU.song].gain||1),AU.ctx.currentTime,.05)}
 function musicStop(fade){if(!MU.on||!AU.ctx)return;MU.on=false;MU.bus.gain.setTargetAtTime(0,AU.ctx.currentTime,fade||.15)}
