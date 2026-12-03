@@ -98,6 +98,16 @@ canvas.px{display:block;width:100%;aspect-ratio:480/180;image-rendering:pixelate
 .blist .r{font-family:var(--pixel);font-size:10px}
 .blist .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blist .k{font-family:var(--pixel);font-size:10px}
+/* podium: ranks 1-3 are bigger, with gold, silver and bronze rank badges */
+.blist li.top{grid-template-columns:28px minmax(0,1fr) auto;font-size:16px;padding:5px 8px;align-items:center;background:rgba(255,255,255,.12)}
+.blist li.p1{font-size:19px;padding:7px 8px}
+.blist li.top .r{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#141a2e;font-size:11px;box-shadow:0 0 0 2px rgba(20,26,46,.55)}
+.blist li.p1 .r{width:28px;height:28px;font-size:12px;margin-left:-2px}
+.blist li.p1 .r{background:#f2c94c}.blist li.p2 .r{background:#d6dce8}.blist li.p3 .r{background:#d9935a}
+.blist li.top .k{font-size:11px}.blist li.p1 .k{font-size:13px}
+.blist li.p1 .n,.blist li.p1 .k{color:#f2c94c}
+.blist li.me .n,.blist li.me .k{color:#141a2e}
+.blist li.me{background:var(--jaune)}
 .blist li.empty{display:block;background:none;color:#dfe4f5;padding:3px 0}
 /* narrow screens (phone held upright): the board sits under the game picture instead of over it */
 @media (max-width:600px){.board{position:static;background:#141a2e;padding:14px 16px 16px}.bcard{grid-template-columns:minmax(0,1fr)}}
@@ -1011,7 +1021,7 @@ const board=document.getElementById('board'),bDist=document.getElementById('bDis
 const BD={shown:false,score:0,mine:null,run:0};
 const lastName={get(){try{return localStorage.getItem('ptdf-pseudo')||''}catch(e){return''}},set(v){try{localStorage.setItem('ptdf-pseudo',v)}catch(e){}}};
 function renderList(rows){bList.textContent='';if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Personne pour l'instant. À toi !";bList.appendChild(li);return}
-  rows.forEach((r,i)=>{const li=document.createElement('li');if(BD.mine!==null&&r.t===BD.mine)li.className='me';
+  rows.forEach((r,i)=>{const li=document.createElement('li');if(i<3)li.classList.add('top','p'+(i+1));if(BD.mine!==null&&r.t===BD.mine)li.classList.add('me');
     for(const[c,v]of[['r',String(i+1)],['n',r.n],['k',km(r.s)+' km']]){const s=document.createElement('span');s.className=c;s.textContent=v;li.appendChild(s)}bList.appendChild(li)})}
 function listMsg(m){bList.textContent='';const li=document.createElement('li');li.className='empty';li.textContent=m;bList.appendChild(li)}
 function showBoard(){BD.shown=true;BD.score=Math.floor(G.score);BD.mine=null;const run=++BD.run;
