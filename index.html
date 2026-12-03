@@ -1681,9 +1681,27 @@ function update(dt,now){
       else{ob.hitT=now;crash(now);return}}}
 }
 
+// mini map of mainland France (the hexagone) with the current city marked
+const GEO={paris:[2.35,48.86],strasbourg:[7.75,48.58],lyon:[4.84,45.76],alpes:[6.07,45.09],nice:[7.26,43.70],marseille:[5.37,43.30],toulouse:[1.44,43.60],bordeaux:[-0.58,44.84],nantes:[-1.55,47.22],stmalo:[-2.0,48.65],tours:[0.69,47.39]};
+const MAP=(()=>{const poly=[[2.37,51.05],[2.55,51.09],[3.1,50.78],[4.2,50.27],[4.82,50.14],[5.0,49.8],[5.8,49.55],[6.36,49.47],[7.0,49.1],[8.2,48.97],[7.8,48.5],[7.55,47.6],[7.0,47.45],[6.1,46.6],[5.97,46.2],[6.8,46.4],[7.04,45.92],[7.1,45.2],[6.6,44.9],[7.0,44.2],[7.53,43.78],[7.2,43.65],[6.6,43.2],[5.9,43.1],[5.35,43.3],[4.8,43.4],[4.0,43.5],[3.2,43.0],[3.05,42.5],[1.7,42.5],[0.7,42.8],[-0.3,42.8],[-1.0,43.0],[-1.78,43.37],[-1.5,43.6],[-1.25,44.5],[-1.1,45.5],[-1.2,46.2],[-2.1,46.8],[-2.5,47.3],[-3.2,47.65],[-4.3,47.8],[-4.7,48.1],[-4.8,48.4],[-4.6,48.6],[-3.5,48.8],[-2.7,48.55],[-2.0,48.65],[-1.5,48.65],[-1.6,49.2],[-1.9,49.7],[-1.25,49.7],[-1.1,49.35],[0.1,49.45],[1.08,49.93],[1.6,50.2],[1.6,50.8]];
+  const L0=-5.0,L1=51.2,K=Math.cos(46.5*Math.PI/180),SC=2.25,Wm=32,Hm=31;
+  const px=(lo,la)=>[(lo-L0)*K*SC*1.35,(L1-la)*SC*1.35];
+  const P=poly.map(([a,b])=>px(a,b));const inside=(x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  const land=[];for(let y=0;y<Hm;y++)for(let x=0;x<Wm;x++)land[y*Wm+x]=inside(x+.5,y+.5);
+  const cv=document.createElement('canvas');cv.width=Wm+3;cv.height=Hm+3;const g=cv.getContext('2d');
+  const isL=(x,y)=>x>=0&&y>=0&&x<Wm&&y<Hm&&land[y*Wm+x];
+  for(let y=-1;y<=Hm;y++)for(let x=-1;x<=Wm;x++){if(isL(x,y))continue;if(isL(x-1,y)||isL(x+1,y)||isL(x,y-1)||isL(x,y+1)){g.fillStyle='rgba(10,14,30,.35)';g.fillRect(x+2,y+2,1,1)}}
+  for(let y=-1;y<=Hm;y++)for(let x=-1;x<=Wm;x++){if(isL(x,y))continue;if(isL(x-1,y)||isL(x+1,y)||isL(x,y-1)||isL(x,y+1)){g.fillStyle='#141a2e';g.fillRect(x+1,y+1,1,1)}}
+  for(let y=0;y<Hm;y++)for(let x=0;x<Wm;x++)if(isL(x,y)){g.fillStyle=((x+y)%2&&!isL(x+1,y-1))?'#ffffff':'#f2ead6';g.fillRect(x+1,y+1,1,1)}
+  const pos={};for(const k in GEO){const[a,b]=px(...GEO[k]);pos[k]=[Math.round(a)+1,Math.round(b)+1]}
+  g.fillStyle='#9a8e78';for(const k in pos){const[x,y]=pos[k];g.fillRect(x,y,1,1)}
+  return{cv,pos}})();
+function drawMap(g,x0,y0,id,now){g.drawImage(MAP.cv,x0,y0);const p=MAP.pos[id];if(!p)return;const x=x0+p[0],y=y0+p[1];
+  if(Math.floor(now*1.6)%2===0){g.fillStyle='#ffd400';g.fillRect(x-2,y-1,5,3);g.fillRect(x-1,y-2,3,5)}
+  g.fillStyle='#141a2e';g.fillRect(x-1,y-1,3,3);g.fillStyle='#e0303a';g.fillRect(x,y,1,1)}
 function panel(g,x,y,w,h){g.fillStyle='rgba(20,26,46,.92)';g.fillRect(x,y,w,h);g.fillStyle='#ffd400';g.fillRect(x,y,w,2);g.fillRect(x,y+h-2,w,2);g.fillRect(x,y,2,h);g.fillRect(x+w-2,y,2,h)}
 function hud(g,now){const c=CITY[G.fade>.5?G.next:G.ci];
-  if(G.mode!=='title'){text(g,c.fr,8,8,'#ffffff',1,'left',null,true);text(g,`RECORD ${km(best)} KM   ${km(G.score)} KM`,W-8,8,'#ffffff',1,'right',null,true)}
+  if(G.mode!=='title'){drawMap(g,4,4,c.id,now);text(g,c.fr,42,8,'#ffffff',1,'left',null,true);text(g,`RECORD ${km(best)} KM   ${km(G.score)} KM`,W-8,8,'#ffffff',1,'right',null,true)}
   if(G.mode==='play'&&G.fade===0&&G.stageT<2.2){const cc=CITY[G.ci],bw=Math.max(120,cc.fr.length*14+28),bx=Math.round((W-bw)/2),y0=26;
     panel(g,bx,y0,bw,34);text(g,`ÉTAPE ${G.stage+1}`,W/2,y0+7,'#ffd400',1,'center');text(g,cc.fr,W/2,y0+17,'#ffffff',2,'center')}
   if(G.mode==='title'){panel(g,W/2-150,30,300,74);
