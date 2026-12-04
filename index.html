@@ -305,7 +305,7 @@ function storefront(L,x,P,r,fx){const k=P.shop,w=60,top=80,wall=P.cWall,dk=mix(w
     L.poly([[x-1,top],[x+3,top-9],[x+w-3,top-9],[x+w+1,top]],C('#2a3268'));for(let yy=top-8;yy<top;yy+=2)L.rect(x+3,yy,w-6,1,C('#3a4482'));
     for(const dx of[12,38]){L.rect(x+dx,top-7,6,6,C('#d8d4e4'));L.rect(x+dx+1,top-6,4,5,C('#ffd36b'))}L.rect(x+6,top-13,4,5,C('#5a5e92'));L.rect(x+6,top-14,4,1,C('#c8643e'));L.rect(x+44,top-12,5,4,C('#5a5e92'));L.rect(x+44,top-13,5,1,C('#c8643e'));
     L.rect(x-1,top,w+2,2,hi);for(const dx of[6,24,42]){L.rect(x+dx,top+5,9,14,C('#ffd36b'));L.rect(x+dx+4,top+5,1,14,dk);L.rect(x+dx-1,top+4,11,1,hi);for(let i=0;i<11;i++)L.px(x+dx-1+i,top+17+(i%2),C('#14163a'));L.rect(x+dx-1,top+19,11,1,C('#14163a'))}
-    L.rect(x,top+22,w,1,hi);L.rect(x+2,top+24,w-4,7,C('#1f4a3a'));L.rect(x+2,top+24,w-4,1,gold);L.rect(x+2,top+30,w-4,1,gold);ltext(L,'CAFE',x+w/2-11,top+24,gold);
+    L.rect(x,top+22,w,1,hi);L.rect(x+2,top+21,w-4,10,C('#1f4a3a'));L.rect(x+2,top+21,w-4,1,gold);L.rect(x+2,top+30,w-4,1,gold);ltext(L,'CAFE',x+w/2-11,top+23,gold);
     awning([C('#b8283a'),C('#efe6d6')],top+31,top+38);glass(x+4,top+39,w-16,SWT-top-45,C('#ffcf73'));L.rect(x+w-11,top+40,8,SWT-top-40,C('#1f4a3a'));L.rect(x+w-9,top+42,4,SWT-top-48,C('#ffcf73'));
     chairs(x+12);chairs(x+36);pots(x-10)}
   else if(k==='strasbourg'){const beam=P.beam;
@@ -1248,7 +1248,7 @@ defO('pigeons',{kr:'',kind:'duck',extra:40,fps:8,hit:[0,0,26,10],frames:[0,1].ma
 // Strasbourg
 const roll=(n,draw)=>[0,1,2,3].map(f=>spr(n,n,(L,x,y)=>draw(L,x,y,f*Math.PI/8)));
 defO('barrel',{kr:'',kind:'jump',extra:60,fps:12,hit:[1,1,13,13],frames:roll(14,(L,x,y,a)=>{const c=x+7,cy=y+7;L.circ(c,cy,6.4,C('#a8703a'));
-  for(let k=-6;k<=6;k+=3){const ca=Math.cos(a),sa=Math.sin(a);L.line(c+ca*k-sa*6,cy+sa*k+ca*6,c+ca*k+sa*6,cy+sa*k-ca*6,C('#7a4a22'))}
+  for(let k=-6;k<=6;k+=3){const ca=Math.cos(a),sa=Math.sin(a),hl=Math.sqrt(Math.max(0,34-k*k));L.line(c+ca*k-sa*hl,cy+sa*k+ca*hl,c+ca*k+sa*hl,cy+sa*k-ca*hl,C('#7a4a22'))}
   for(let q=0;q<64;q++){const an=q/64*Math.PI*2;L.px(Math.round(c+Math.cos(an)*6.5),Math.round(cy+Math.sin(an)*6.5),C('#3a3a44'))}L.circ(c+Math.round(Math.cos(a)*3),cy+Math.round(Math.sin(a)*3),1,C('#3a2a1a'))})});
 defO('geranium',{kr:'',kind:'jump',extra:0,fps:1,hit:[1,3,12,15],frames:[spr(13,15,(L,x,y)=>{L.poly([[x+1,y+7],[x+12,y+7],[x+10,y+15],[x+3,y+15]],C('#c8643e'));L.rect(x,y+7,13,2,C('#e08a5e'));
   for(const[a,b,r0]of[[3,4,2.5],[7,3,3],[10,5,2.4],[5,6,2]])L.circ(x+a,y+b,r0,C('#3f7a3a'));for(const[a,b]of[[3,2],[7,1],[10,3],[5,4],[8,5]]){L.circ(x+a,y+b,1.3,C('#e0303a'));L.px(x+a,y+b-1,C('#ff7a7a'))}})]});
@@ -1262,7 +1262,7 @@ defO('stork',{kr:'',kind:'duck',extra:50,fps:4,hit:[2,2,28,11],frames:[0,1].map(
 // Lyon
 defO('cheese',{kr:'',kind:'jump',extra:60,fps:12,hit:[1,1,13,13],frames:roll(14,(L,x,y,a)=>{const c=x+7,cy=y+7;L.circ(c,cy,6.4,C('#f0c850'));
   for(let q=0;q<64;q++){const an=q/64*Math.PI*2;L.px(Math.round(c+Math.cos(an)*6.5),Math.round(cy+Math.sin(an)*6.5),C('#c08a2a'))}
-  L.poly([[c,cy],[c+Math.cos(a)*7,cy+Math.sin(a)*7],[c+Math.cos(a+.8)*7,cy+Math.sin(a+.8)*7]],C('#ffeaa8'));
+  L.poly([[c,cy],[c+Math.cos(a)*5.6,cy+Math.sin(a)*5.6],[c+Math.cos(a+.8)*5.6,cy+Math.sin(a+.8)*5.6]],C('#ffeaa8'));
   for(const o of[1.9,3.4,4.6]){L.px(Math.round(c+Math.cos(a+o)*3.5),Math.round(cy+Math.sin(a+o)*3.5),C('#d8a838'))}})});
 defO('guignol',{kr:'',kind:'jump',extra:0,fps:3,hit:[1,3,22,22],frames:[0,1].map(f=>spr(23,22,(L,x,y)=>{for(let i=0;i<21;i++)L.rect(x+1+i,y+9,1,13,Math.floor(i/3)%2?WHITE:C('#d8343a'));
   L.rect(x,y+8,23,2,C('#ffd400'));L.rect(x+3,y+1,17,8,C('#2a1a3a'));L.rect(x+3,y+1,3,8,C('#b8283a'));L.rect(x+17,y+1,3,8,C('#b8283a'));L.rect(x+2,y,19,2,C('#ffd400'));for(let i=2;i<21;i+=2)L.px(x+i,y+2,C('#ffd400'));
