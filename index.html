@@ -1637,10 +1637,12 @@ function kinds(){const cityId=CITY[G.fade>.5?G.next:G.ci].id,pool=POOL[cityId];
 const AIR=.46; // share of head-height obstacles once they are allowed (from 100 points)
 function choose(){const K=kinds();if(K.duck.length&&G.score>=100&&Math.random()<AIR)return pick(K.duck,Math.random);return Math.random()<.15?'fan':pick(K.jump.filter(k=>k!=='fan'),Math.random)}
 // a pattern is a short run of obstacles; gap = seconds after the previous one's rear (or front) reaches the rider
+// lap 1 (0-3300): 140 -> 242 by Nice like before, then only up to 250 by the end of the lap; lap 2 from Paris: 250 rising at the old rate to 330
+const LAP=STAGE_PTS*11;function speedAt(s){if(s<1200)return V0+s*.085;if(s<LAP)return 242+(s-1200)*(8/(LAP-1200));return Math.min(VMAX,250+(s-LAP)*.085)}
 function pattern(){const K=kinds(),lv=Math.min(1,G.score/1500),base=()=>rnd(1.0-.18*lv,1.75-.3*lv),P=[];
   const J=()=>pick(K.jump,Math.random),D=()=>K.duck.length&&G.score>=100?pick(K.duck,Math.random):J();
-  const r=Math.random(),hard=Math.random()<.2+.35*lv;
-  if(r<.12)P.push({id:choose(),gap:rnd(1.9,2.7)});                                  // breather
+  const r=Math.random(),hard=Math.random()<.2+.35*lv+(G.score>=2100?.2:0); // from Bordeaux on: more back-to-back runs
+  if(r<(G.score>=2100?.07:.12))P.push({id:choose(),gap:rnd(1.9,2.7)});                                  // breather
   else if(!hard)P.push({id:choose(),gap:base()});
   else{const opts=['quick','combo'];if(K.small.length&&G.speed>=180)opts.push('double');if(G.score>=500)opts.push('triple');
     const k=pick(opts,Math.random);
@@ -1661,7 +1663,7 @@ function update(dt,now){
   if(G.paused)return;
   if(G.count>0){const a=Math.ceil(G.count);G.count-=dt;const b=Math.ceil(G.count);if(G.count<=0){G.count=0;G.goT=.8;sfx('go');if(MU.paused)musicResume();else musicStart()}else if(b!==a)sfx('beep');return}
   if(G.goT>0)G.goT-=dt;
-  G.speed=Math.min(VMAX,V0+G.score*.085+(G.stage>=5?20:0));
+  G.speed=speedAt(G.score);
   const k=G.speed/SPD;G.t+=dt*k;if(G.fade>0)G.tn+=dt*k;G.crank+=dt*(G.duck?13:10)*Math.min(1.8,k);G.score+=dt*G.speed/14;G.stageT+=dt;
   // physics
   if(G.jy>0||G.vy>0){G.vy-=(GRAV+(G.duck?FAST_FALL:0))*dt;G.jy=Math.max(0,G.jy+G.vy*dt);if(G.jy===0)G.vy=0}
